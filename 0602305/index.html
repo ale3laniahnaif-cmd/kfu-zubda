@@ -137,19 +137,24 @@ tr.hl td{background:var(--yl);color:var(--ylk)}
 .tile.sp .n{background:var(--pkk)}
 .tile .t{flex:1;font-weight:700;line-height:1.4}.tile .t small{display:block;font-weight:400;color:var(--mut);font-size:13px}
 .tile .p{font-weight:700;color:var(--mut);font-size:14px}.tile .p.g{color:var(--okk)}
-.how{background:var(--pk);color:var(--pkk);border-radius:14px;padding:14px 16px}
+.how{background:var(--card);color:var(--ink);border-inline-start:5px solid var(--em);border-radius:14px;padding:14px 16px}
 .how ol{margin:6px 0 0;padding-inline-start:22px;list-style:arabic-indic}
 .trap{border:1.5px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
 .trap .th{display:flex;gap:10px;align-items:center;background:var(--rd);color:var(--rdk);padding:10px 14px;font-weight:700}
 .trap .th .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--rdk);color:var(--bg);display:grid;place-items:center}
 .trap .tb{padding:10px 14px;font-size:15.5px}
 .trap .tb p{margin:4px 0}
-.dua{max-width:560px;margin:20px auto;border:1.5px solid var(--emk);outline:1px solid var(--emk);outline-offset:5px;border-radius:6px;padding:28px 20px;text-align:center}
-.dua h2{font-family:Amiri,serif;font-size:32px;color:var(--emk);margin:0 0 6px}
-.dua .a{color:var(--mut);font-size:15px;margin-bottom:16px}
-.dua .t{font-family:Amiri,serif;font-size:21px;line-height:2.1}
-.dua .s{margin-top:18px;color:var(--mut)}.dua .s b{font-family:Amiri,serif;font-size:24px;color:var(--emk);display:block}
 .ctab{width:100%;margin-top:14px}
+.lando{display:grid;grid-template-columns:30px 1fr 1fr;grid-template-rows:auto auto 30px;gap:8px;margin:10px 0 14px}
+.lando .ly{writing-mode:vertical-rl;transform:rotate(180deg);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mut)}
+.lando .lc{border-radius:16px;padding:16px 8px;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;border:1.5px solid var(--line)}
+.lando .lc b{font-size:24px;line-height:1.3}.lando .lc span{font-size:13.5px;color:var(--mut);line-height:1.6}
+.lando .best{background:var(--em);border-color:var(--emk);color:#fff}.lando .best span{color:#e6fff4}
+.lando .dream{background:var(--bl);color:var(--blk)}.lando .adv{background:var(--pk);color:var(--pkk)}.lando .conf{background:var(--card)}
+.lando .lx2{grid-column:2/4;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mut)}.lando .lx2 i{flex:1;height:2px;background:var(--line)}
+.dl{margin:22px auto 0;max-width:520px;text-align:center;font-size:14.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px;line-height:1.9}
+.dl b{font-family:Amiri,serif;font-size:18px;color:var(--emk);font-weight:400}
+
 </style>
 
 <script>
@@ -168,7 +173,7 @@ body:[
 ["table",["العصر","الريادي هو"],[["العصور الوسطى","من يدير مشاريع الإنتاج <b>الكبيرة</b>"],["القرن ١٧","من يبرم <b>عقوداً مشروطة مع الحكومة</b>"],["القرن ١٨","بدأ <b>التمييز</b> بين من يزوّد غيره برأس المال ومن يحتاجه"],["القرن ١٩","من <b>ينظم المشروع ويديره</b> ويتعرض للمخاطر"],["القرن ٢٠ "+B.ps(),"<b>المبتكر المبدع</b> الذي يعيد تنظيم شكل الإنتاج"]]],
 ["yl","احفظها كذا",["الوسطى: مشاريع كبيرة ← ١٧: مقاول حكومة ← ١٨: ممول ولا محتاج؟ ← ١٩: ينظّم ويدير ← ٢٠: يبتكر.","الدكتور يعطيك الوصف ويطلب العصر، فاحفظ الوصف مع رقمه."]],
 ["h","تصنيف لاندو "+B.ps("الإبداع جاء قبل المخاطرة")],
-["table",["الإبداع","المخاطرة","النوع"],[["عالٍ","عالية","الريادي"],["عالٍ","منخفضة","الحالم"],["منخفض","عالية","المغامر"],["منخفض","منخفضة","التوافقي"]]],
+["lando"],
 ["yl","احفظها كذا",["المغامر يخاطر بلا إبداع مثل المقامر، والحالم يبدع بس يخاف.","الإبداع العالي عند <b>الحالم والريادي</b>، والمخاطرة العالية عند <b>المغامر والريادي</b>."]],
 ["rd","انتبه!",["الدكتور يقلب الترتيب: مرة المخاطرة أول ومرة الإبداع أول. اقرأ كلمتي «عالية» و«منخفضة» على مهل قبل لا تختار."]],
 ["h","العوامل المؤثرة في تكوين الريادة (٣ فقط)"],
@@ -409,11 +414,11 @@ const secTitle=id=>(ALL.find(s=>s.id===id)||{t:"الاختبار الشامل"})
 /* ======== NAV / HEADER ======== */
 function nav(cur){
   if(!S.quiz)document.body.classList.remove('qz');
-  const items=[...ALL,{id:"all",t:"الاختبار الشامل"},{id:"dua",t:"دعوة"}];
+  const items=[...ALL,{id:"all",t:"الاختبار الشامل"}];
   $("#nav").innerHTML=items.map((s,i)=>{
     const b=s.id==="all"?S.comp:S.best[s.id];
-    const sp=(s.id==="s8"||s.id==="all"||s.id==="dua")?" sp":"";
-    const n=s.id==="all"?"★":s.id==="dua"?"♡":AR(i+1);
+    const sp=(s.id==="s8"||s.id==="all")?" sp":"";
+    const n=s.id==="all"?"★":AR(i+1);
     const sc=b==null?"":`<span class="s${b>=80?" g":""}">${AR(b)}٪</span>`;
     return `<button class="chip${sp}" data-go="${s.id}"${cur===s.id?' aria-current="page"':""}><span class="n">${n}</span>${s.t.split(" ").slice(0,3).join(" ")}${sc}</button>`;
   }).join("");
@@ -428,6 +433,7 @@ function chipsHTML(items,cross,ol,hl){return `<div class="chips${ol?" ol":""}">$
 function block(b){
   const [k,a,c,d,e]=b;
   if(k==="h")return `<h3>${a}</h3>`;
+  if(k==="lando")return `<div class="lando" role="img" aria-label="تصنيف لاندو: الريادي إبداع عال ومخاطرة عالية، الحالم إبداع عال ومخاطرة منخفضة، المغامر إبداع منخفض ومخاطرة عالية، التوافقي إبداع منخفض ومخاطرة منخفضة"><div class="ly">المخاطرة عالية</div><div class="lc adv"><b>المغامر</b><span>مخاطرة <u>عالية</u><br>إبداع <u>منخفض</u></span></div><div class="lc best"><b>الريادي</b><span>مخاطرة <u>عالية</u><br>إبداع <u>عالٍ</u></span></div><div class="ly">المخاطرة منخفضة</div><div class="lc conf"><b>التوافقي</b><span>مخاطرة <u>منخفضة</u><br>إبداع <u>منخفض</u></span></div><div class="lc dream"><b>الحالم</b><span>مخاطرة <u>منخفضة</u><br>إبداع <u>عالٍ</u></span></div><div></div><div class="lx2"><span>إبداع منخفض</span><i></i><span>إبداع عالٍ</span></div></div>`;
   if(k==="lbl")return `<div class="lbl">${a}</div>`;
   if(k==="cards")return `<div class="cards">${a.map(([t,x])=>`<details class="card"><summary>${t}</summary><div class="d">${x}</div></details>`).join("")}</div>`;
   if(k==="table")return `<div class="tw"><table><thead><tr>${a.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -460,11 +466,6 @@ function traps(){
   M.innerHTML=`${resume()}<div class="sh"><span class="big" style="background:var(--pkk)">${AR(8)}</span><div><h2>أكثر ١٠ فخاخ تطيّح الدرجات</h2><div class="lx">مستخلصة من الأسئلة المتكررة في الملفات · أفضل نتيجة: ${S.best.s8==null?"لم تختبر بعد":AR(S.best.s8)+"٪"}</div></div></div><p class="gist">الفخ غالباً كلمة وحدة، أو خيار دخيل على قائمة تعرفها. اقرأها بسرعة، ثم اختبر نفسك على السؤال اللي طاح فيه الطلاب.</p>${TRAPS.map((t,i)=>`<div class="trap"><div class="th"><span class="n">${AR(i+1)}</span>${t[0]}</div><div class="tb"><p>${t[1]}</p><button class="btn alt" style="min-height:44px;margin-top:6px" data-go="${t[2]}">ارجع لزبدة «${secTitle(t[2])}»</button></div></div>`).join("")}<div class="go"><button class="btn" data-act="quiz" data-sec="s8">يلا اختبرني · ${AR(TRAPQ.length)} أسئلة</button></div>`;
   window.scrollTo(0,0);
 }
-function dua(){
-  nav("dua");
-  M.innerHTML=`<div class="dua"><div style="color:var(--emk);letter-spacing:6px">✦ ✦ ✦</div><h2>دعوة لوالدي</h2><div class="a">إن نفعتك هذه الصفحة، فلا تنسَ والدي من دعائك</div><div class="t">اللهم اغفر لوالدي وارحمه، وعافه واعفُ عنه،<br>وأكرم نُزُله، ووسّع مُدخله،<br>واغسله بالماء والثلج والبَرَد،<br>ونقّه من الخطايا كما يُنقّى الثوب الأبيض من الدنس.<br>اللهم اجعل قبره روضة من رياض الجنة،<br>واجمعنا به في الفردوس الأعلى من غير حساب ولا عذاب.</div><div class="s">بالتوفيق للجميع<b>نايف</b></div></div>`;
-  window.scrollTo(0,0);
-}
 
 /* ======== QUIZ ======== */
 function startQuiz(sec,mode,ids){
@@ -482,7 +483,7 @@ function renderQ(){
   const n=z.items.length;
   const mtxt=z.mode==="wrong"?" · الأخطاء فقط":z.mode==="comp"?" · الاختبار الشامل":"";
   const tg=q.tag?`<span class="tg ${q.tag}">${TAG[q.tag]}</span>`:"";
-  M.innerHTML=`<div class="qh"><span>سؤال ${AR(z.i+1)} من ${AR(n)}${mtxt}</span><span>الصحيح: ${AR(z.ans.filter(a=>a.ok).length)}</span></div><div class="bar"><i style="width:${(z.i+1)/n*100}%"></i></div>${z.mode==="comp"?`<div class="src">من قسم: ${secTitle("s"+q.s)}</div>`:""}${tg}<div class="src">${srcOf(q)}</div><p class="qt">${q.q}</p><div id="ops">${it.p.map((oi,k)=>`<button class="opt" data-o="${oi}"><span class="k">${L[k]}</span><span>${q.o[oi]}</span></button>`).join("")}</div><div id="fb"></div>`;
+  M.innerHTML=`<div class="qh"><span>سؤال ${AR(z.i+1)} من ${AR(n)}${mtxt}</span><span>الصحيح: ${AR(z.ans.filter(a=>a.ok).length)}</span></div><div class="bar"><i style="width:${(z.i+1)/n*100}%"></i></div><p class="qt">${q.q}</p><div id="ops">${it.p.map((oi,k)=>`<button class="opt" data-o="${oi}"><span class="k">${L[k]}</span><span>${q.o[oi]}</span></button>`).join("")}</div><div id="meta" hidden>${z.mode==="comp"?`<div class="src">من قسم: ${secTitle("s"+q.s)}</div>`:""}${tg}<div class="src">${srcOf(q)}</div></div><div id="fb"></div>`;
   window.scrollTo(0,0);
 }
 function answer(oi){
@@ -490,6 +491,7 @@ function answer(oi){
   const it=z.items[z.i];const q=QM[it.id];const ok=oi===q.a;
   z.ans.push({id:it.id,ok});save();
   document.querySelectorAll("#ops .opt").forEach(b=>{b.disabled=true;const v=+b.dataset.o;if(v===q.a)b.classList.add("ok");else if(v===oi)b.classList.add("no")});
+  $("#meta").hidden=false;
   const last=z.i===z.items.length-1;
   $("#fb").innerHTML=`<div class="ex ${ok?"ok":"no"}"><b>${ok?"صح عليك.":"خطأ. الصح: "+q.o[q.a]}</b>${q.x}</div><button class="btn" style="width:100%" data-act="next">${last?"شوف النتيجة":"السؤال التالي"}</button>`;
   $("#fb .btn").focus({preventScroll:true});
@@ -507,12 +509,12 @@ function result(){
   const wl=wrong.length?`<div class="wl"><b>اللي غلطت فيه:</b><ul>${wrong.map(id=>`<li>${QM[id].q} ← <b>${QM[id].o[QM[id].a]}</b></li>`).join("")}</ul></div>`:"";
   let acts=`${wrong.length?`<button class="btn" data-act="wrong">اختبرني في الأخطاء بس (${AR(wrong.length)})</button>`:""}`;
   if(sec==="all"){
-    acts+=`<button class="btn alt" data-act="comp">اختبار شامل جديد</button><button class="btn alt" data-go="dua">دعوة لوالدي</button>`;
+    acts+=`<button class="btn alt" data-act="comp">اختبار شامل جديد</button>`;
     const tb=`<table class="ctab"><thead><tr><th>القسم</th><th>أفضل نتيجة</th></tr></thead><tbody>${ALL.map(s=>`<tr><td>${s.t}</td><td>${S.best[s.id]==null?"—":AR(S.best[s.id])+"٪"}</td></tr>`).join("")}<tr><td>الاختبار الشامل</td><td>${AR(S.comp||0)}٪</td></tr></tbody></table>`;
-    M.innerHTML=`<div class="res"><h2 style="margin:0">نتيجة الاختبار الشامل</h2>${ring(p)}<p style="margin:0">${AR(k)} من ${AR(n)} · ${msg}</p></div>${wl}<div class="acts">${acts}</div><div class="tw" style="margin-top:16px">${tb}</div>`;
+    M.innerHTML=`<div class="res"><h2 style="margin:0">نتيجة الاختبار الشامل</h2>${ring(p)}<p style="margin:0">${AR(k)} من ${AR(n)} · ${msg}</p></div>${wl}<div class="acts">${acts}</div><div class="tw" style="margin-top:16px">${tb}</div><p class="dl">إن نفعتك الصفحة فلا تنسَ والدي من دعائك<br><b>اللهم اغفر له وارحمه، واجعل قبره روضة من رياض الجنة</b><br>نايف</p>`;
   }else{
     acts+=`<button class="btn alt" data-go="${sec}">ارجع للشرح المختصر</button><button class="btn alt" data-go="${nxt}">${nxt==="all"?"الاختبار الشامل":"القسم التالي: "+secTitle(nxt)}</button>`;
-    M.innerHTML=`<div class="res"><h2 style="margin:0">${secTitle(sec)}</h2>${ring(p)}<p style="margin:0">${AR(k)} من ${AR(n)} · ${msg}</p>${z.mode==="wrong"?'<p style="color:var(--mut);font-size:14px;margin:4px 0 0">جولة الأخطاء لا تغيّر أفضل نتيجة للقسم.</p>':""}</div>${wl}<div class="acts">${acts}</div>`;
+    M.innerHTML=`<div class="res"><h2 style="margin:0">${secTitle(sec)}</h2>${ring(p)}<p style="margin:0">${AR(k)} من ${AR(n)} · ${msg}</p>${z.mode==="wrong"?'<p style="color:var(--mut);font-size:14px;margin:4px 0 0">جولة الأخطاء لا تغيّر أفضل نتيجة للقسم.</p>':""}</div>${wl}<div class="acts">${acts}</div><p class="dl">إن نفعتك الصفحة فلا تنسَ والدي من دعائك<br><b>اللهم اغفر له وارحمه، واجعل قبره روضة من رياض الجنة</b><br>نايف</p>`;
   }
   requestAnimationFrame(()=>{const f=M.querySelector(".ring .fg");if(f)setTimeout(()=>f.setAttribute("stroke-dashoffset",f.dataset.off),60)});
   window.scrollTo(0,0);
@@ -526,7 +528,7 @@ function compIntro(){
 /* ======== ROUTER / EVENTS ======== */
 function route(){
   const h=location.hash.slice(1);
-  if(ALL.some(s=>s.id===h))section(h);else if(h==="all")compIntro();else if(h==="dua")dua();else home();
+  if(ALL.some(s=>s.id===h))section(h);else if(h==="all")compIntro();else home();
 }
 function go(id){if(location.hash.slice(1)===id)route();else location.hash=id}
 document.addEventListener("click",e=>{
