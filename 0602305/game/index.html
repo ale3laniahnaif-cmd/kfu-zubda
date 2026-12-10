@@ -163,8 +163,7 @@ function landing(){
   <form id="jf" class="row" autocomplete="off"><div><label for="code-in">رمز الغرفة</label><input id="code-in" inputmode="numeric" maxlength="4" pattern="\\d{4}" value="${pre}" required></div>
   <div><label for="name-in">اسمك</label><input id="name-in" maxlength="18" value="${esc(ls.get("zg:name")||"")}" required></div>
   <button class="btn" type="submit">ادخل</button><div class="err" id="err"></div></form></div>
-  <p class="center" style="margin-top:22px"><button class="btn alt" id="hostbtn" style="width:auto;padding:8px 22px;min-height:46px">أنا المقدّم: أنشئ غرفة</button></p>`;
-  $("#hostbtn").onclick=hostSetup;
+`;
   $("#jf").onsubmit=async e=>{e.preventDefault();
     const code=$("#code-in").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();const name=$("#name-in").value.trim();
     if(!/^\d{4}$/.test(code)){$("#err").textContent="الرمز ٤ أرقام";return}
@@ -177,21 +176,21 @@ function landing(){
       let pid=(ls.get("zg:pid:"+code)||null);
       if(!pid){pid=Math.random().toString(36).slice(2,10);ls.set("zg:pid:"+code,pid);await DB.set(R(code)+"/players/"+pid,{name,score:0,joined:DB.TS})}
       else await DB.update(R(code)+"/players/"+pid,{name});
-      location.hash=code;player(code,pid);
+      if(location.hash!=="#"+code)location.hash=code;else player(code,pid);
     }catch(err){$("#err").textContent="تعذّر الاتصال، جرّب مرة ثانية";e.submitter&&(e.submitter.disabled=false)}
   };
 }
 
 /* ===== HOST ===== */
-function hostSetup(){
-  unsub();stopTick();hdr(null);
-  app.innerHTML=`<div class="pane"><h2 style="margin:0 0 14px">إعداد المسابقة</h2><div class="row">
+function hostSetup(cur){
+  unsub();stopTick();hdr(cur||null);
+  app.innerHTML=`<div class="pane"><h2 style="margin:0 0 14px">${cur?"جولة جديدة في نفس الغرفة":"إعداد المسابقة"}</h2>${cur?`<p class="mut" style="margin:-8px 0 14px">اللاعبون باقون في الغرفة ${cur}، والنقاط ترجع صفر.</p>`:""}<div class="row">
   <div><label for="src">الأسئلة من</label><select id="src"><option value="all">كل المادة (من كل الأقسام)</option>${Object.entries(SECN).map(([k,v])=>`<option value="${k}">القسم ${AR(k)}: ${v}</option>`).join("")}<option value="trap">أكثر ١٠ فخاخ</option></select></div>
   <div class="two"><div><label for="num">عدد الأسئلة</label><select id="num"><option>10</option><option selected>15</option><option>20</option><option>30</option></select></div>
   <div><label for="dur">وقت السؤال</label><select id="dur"><option value="15">١٥ ثانية</option><option value="20" selected>٢٠ ثانية</option><option value="30">٣٠ ثانية</option></select></div></div>
-  <button class="btn" id="mk">أنشئ الغرفة</button><div class="err" id="err"></div>
+  <button class="btn" id="mk">${cur?"جهّز الجولة":"أنشئ الغرفة"}</button><div class="err" id="err"></div>
   <button class="btn alt" id="back">رجوع</button></div></div>`;
-  $("#back").onclick=landing;
+  $("#back").onclick=()=>cur?host(cur):landing();
   $("#mk").onclick=async()=>{
     $("#mk").disabled=true;
     const src=$("#src").value,num=+$("#num").value;
@@ -201,9 +200,17 @@ function hostSetup(){
     else pool=shuf(Q.map((q,i)=>q.s==+src?i:-1).filter(i=>i>=0)).slice(0,num);
     const perm=pool.map(i=>shuf(Q[i].o.map((_,j)=>j)));
     try{
-      let code;for(let t=0;t<8;t++){code=String(1000+Math.floor(Math.random()*9000));if(!(await DB.get(R(code)+"/meta")))break}
-      await DB.set(R(code),{meta:{created:DB.TS,qs:pool,perm,dur:+$("#dur").value,phase:"lobby",qi:-1,src}});
-      ls.set("zg:host",code);location.hash="host-"+code;host(code);
+      const nm={qs:pool,perm,dur:+$("#dur").value,phase:"lobby",qi:-1,src};let code=cur;
+      if(cur){
+        const old=(await DB.get(R(cur)))||{};const up={ans:null};
+        Object.keys(old.players||{}).forEach(id=>{up["players/"+id+"/score"]=0;up["players/"+id+"/last"]=0});
+        Object.entries(nm).forEach(([k,v])=>up["meta/"+k]=v);up["meta/round"]=((old.meta&&old.meta.round)||0)+1;
+        await DB.update(R(cur),up);
+      }else{
+        for(let t=0;t<8;t++){code=String(1000+Math.floor(Math.random()*9000));if(!(await DB.get(R(code)+"/meta")))break}
+        await DB.set(R(code),{meta:Object.assign({created:DB.TS,round:0},nm)});
+      }
+      ls.set("zg:host",code);if(location.hash!=="#host-"+code)location.hash="host-"+code;else host(code);
     }catch(e){$("#err").textContent="تعذّر إنشاء الغرفة. تأكد من إعدادات Firebase.";$("#mk").disabled=false}
   };
 }
@@ -236,7 +243,7 @@ function host(code){
       else{$("#sk").onclick=()=>reveal();runTimer(meta.qStart,meta.dur,()=>reveal());if(list.length&&nAns>=list.length)reveal()}
       return;
     }
-    if(meta.phase==="end"){app.innerHTML=finalHTML(list,null)+`<div class="hostbar"><button class="btn alt" id="nw">مسابقة جديدة</button></div>`;$("#nw").onclick=()=>{location.hash="";hostSetup()}}
+    if(meta.phase==="end"){app.innerHTML=finalHTML(list,null)+`<div class="hostbar"><button class="btn" id="nr">جولة جديدة بنفس الغرفة</button><button class="btn alt" id="nw" style="flex:.6">غرفة جديدة</button></div>`;$("#nr").onclick=()=>hostSetup(code);$("#nw").onclick=()=>{location.hash="host"}}
   };
   const next=async()=>{
     const qi=meta.qi+1;
@@ -252,7 +259,7 @@ function host(code){
       up["players/"+id+"/score"]=(pl.score||0)+pts;up["players/"+id+"/last"]=pts});
     await DB.update(R(code),up);revealing=false;
   };
-  subs.push(DB.on(R(code)+"/meta",v=>{if(!v){landing();return}const ph=meta&&meta.phase+meta.qi;meta=v;if(ph!==v.phase+v.qi||v.phase==="lobby")render()}));
+  subs.push(DB.on(R(code)+"/meta",v=>{if(!v){landing();return}const ph=meta&&meta.phase+meta.qi+"r"+meta.round;meta=v;if(ph!==v.phase+v.qi+"r"+v.round||v.phase==="lobby")render()}));
   subs.push(DB.on(R(code)+"/players",v=>{players=v||{};if(meta&&meta.phase!=="q")render();else if(meta&&meta.phase==="q")upd()}));
   subs.push(DB.on(R(code)+"/ans",v=>{ans=v||{};if(meta&&meta.phase==="q")upd()}));
   const upd=()=>{const el=$(".answered");if(!el)return;const n=Object.keys(ans[meta.qi]||{}).length,t=Object.keys(players).length;el.textContent=`جاوب ${AR(n)} من ${AR(t)}`;if(t&&n>=t)reveal()};
@@ -290,9 +297,10 @@ function player(code,pid){
       const qi=meta.qi,q=Q[meta.qs[qi]],p=meta.perm[qi],a=mine[qi];const ok=a!=null&&p[a]===q.a;
       app.innerHTML=`<div class="pane"><div class="res"><div class="ic ${a==null?"w":ok?"y":"n"}">${a==null?"⏱":ok?"✓":"✗"}</div><h2>${a==null?"خلص الوقت":ok?"صح عليك":"خطأ"}</h2>${ok?`<div class="pts">+${AR(me.last||0)}</div>`:""}<p class="mut" style="margin:4px 0 0">ترتيبك ${AR(rank)} من ${AR(list.length)} · ${AR(me.score||0)} نقطة</p></div>
       <div class="ex"><b>الإجابة: ${q.o[q.a]}</b>${q.x}</div><p class="answered"><i class="wait"></i>انتظر السؤال التالي</p></div>`;return}
-    if(meta.phase==="end"){app.innerHTML=finalHTML(list,pid)}
+    if(meta.phase==="end"){app.innerHTML=finalHTML(list,pid)+`<p class="note">إذا بدأ المقدّم جولة جديدة في نفس الغرفة، تنتقل لها تلقائياً.</p><div class="hostbar"><button class="btn alt" id="oth">ادخل غرفة ثانية</button></div>`;$("#oth").onclick=()=>{location.hash=""}}
   };
-  subs.push(DB.on(R(code)+"/meta",v=>{if(!v){landing();return}meta=v;const k=v.phase+":"+v.qi;if(k!==shownKey||v.phase==="lobby"){shownKey=k;render()}}));
+  let round=null;
+  subs.push(DB.on(R(code)+"/meta",v=>{if(!v){landing();return}if(round!==null&&v.round!==round)mine={};round=v.round;meta=v;const k=v.round+":"+v.phase+":"+v.qi;if(k!==shownKey||v.phase==="lobby"){shownKey=k;render()}}));
   subs.push(DB.on(R(code)+"/players",v=>{const first=!plOK;players=v||{};plOK=true;if(meta&&(first||meta.phase!=="q"))render()}));
   DB.get(R(code)+"/ans").then(v=>{Object.entries(v||{}).forEach(([qi,o])=>{if(o&&o[pid])mine[qi]=o[pid].o});render()}).catch(()=>{});
 }
@@ -301,10 +309,12 @@ function player(code,pid){
 function route(){
   const h=location.hash.slice(1);
   let m;
+  if(h==="host")return hostSetup();
   if((m=h.match(/^host-(\d{4})$/))&&ls.get("zg:host")===m[1])return host(m[1]);
   if((m=h.match(/^(\d{4})$/))){const pid=ls.get("zg:pid:"+m[1]);if(pid)return player(m[1],pid)}
   landing();
 }
+addEventListener("hashchange",route);
 route();
 }
 </script>
