@@ -57,6 +57,7 @@ input:focus,select:focus{outline:2px solid var(--em);border-color:var(--em)}
 .op .k{flex:none;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:18px}
 .op.c0{background:var(--c0)}.op.c1{background:var(--c1)}.op.c2{background:var(--c2)}.op.c3{background:var(--c3)}
 .op.dim{opacity:.28}
+.op.bad{outline:4px solid var(--badk);outline-offset:2px}
 .op.pick{outline:4px solid var(--ink);outline-offset:2px}
 .op.right{opacity:1;outline:4px solid var(--okk);outline-offset:3px}
 .op .cnt{margin-inline-start:auto;background:rgba(0,0,0,.22);border-radius:10px;padding:2px 10px;font-size:16px}
@@ -82,6 +83,15 @@ input:focus,select:focus{outline:2px solid var(--em);border-color:var(--em)}
 .pod .sc{font-size:14px;color:var(--mut)}
 .dl{margin:22px auto 0;max-width:520px;text-align:center;font-size:14.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px;line-height:1.9}
 .dl b{font-family:Amiri,serif;font-size:18px;color:var(--emk);font-weight:400}
+.fun{font-size:clamp(22px,5.5vw,30px);font-weight:700;line-height:1.45;margin:2px 0 4px}
+.fun.y{color:var(--okk)}.fun.n{color:var(--badk)}
+.rk{margin:6px 0 0;font-weight:700;font-size:17px}
+.mv{display:inline-block;border-radius:99px;padding:0 10px;font-size:14px;margin-inline-start:6px}
+.mv.up{background:var(--ok);color:var(--okk)}.mv.dn{background:var(--bad);color:var(--badk)}
+.ovt{margin:6px 0 0;font-weight:700;color:var(--emk)}
+.gap{margin:4px 0 0;font-size:15px}
+.cnt2{font-weight:500;font-size:13px}
+.lb li.gapli{justify-content:center;border:0;background:none;padding:0;color:var(--mut)}
 .hostbar{display:flex;gap:10px;margin-top:16px}
 .hostbar .btn{flex:1}
 .note{font-size:14px;color:var(--mut);margin-top:10px;text-align:center}
@@ -162,7 +172,7 @@ function landing(){
   app.innerHTML=`<div class="pane hero"><h2>جاهز للتحدي؟</h2><p>اكتب رمز الغرفة اللي عطاك إياه المقدّم واسمك</p>
   <form id="jf" class="row" autocomplete="off"><div><label for="code-in">رمز الغرفة</label><input id="code-in" inputmode="numeric" maxlength="4" pattern="\\d{4}" value="${pre}" required></div>
   <div><label for="name-in">اسمك</label><input id="name-in" maxlength="18" value="${esc(ls.get("zg:name")||"")}" required></div>
-  <button class="btn" type="submit">ادخل</button><div class="err" id="err"></div></form></div>
+  <button class="btn" type="submit">ادخل</button><div class="err" id="err"></div></form>${mineBtn()}</div>
 `;
   $("#jf").onsubmit=async e=>{e.preventDefault();
     const code=$("#code-in").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();const name=$("#name-in").value.trim();
@@ -270,10 +280,50 @@ function finalHTML(list,me){
   return `<div class="pane"><h2 class="center" style="margin:0">النتائج النهائية</h2>${pod}${lbHTML(list,me,50,1)}${DL}</div>`;
 }
 
+/* ===== FUN PHRASES ===== */
+const FUN={
+  no:["الله يقلع ابليسك وشهالجواب 😂","لا لا لا… حتى الدكتور انصدم","جريء، بس غلط","الخيار هذا ما يستاهل منك كذا","حاولت… والمحاولة شرف 😅","ركّز يا بطل، الفخ كان واضح","لو شاف الدكتور هالجواب سحب الدرجة ومشى","قريب… بس مو هو","وش اللي صار؟ 🙃","الملخص زعلان منك"],
+  ok:["وش ذا الذكاء؟ 🔥","الدكتور يبيك معيد عنده","ولا غلطة، كمّل","كفو والله","صح عليك يا الذيب","أشهد إنك ذاكرت","ما شاء الله تبارك الله","هذا الكلام!"],
+  to:["نمت؟ 😴","الساعة تمشي يا بطل","الوقت ما ينتظر أحد","ترى الأزرار ما تعض","فكّرت لين خلص الوقت 😅"],
+  st:["{n} صح ورا بعض… أحد يوقفه! 🔥","على نار! {n} ورا بعض","سلسلة {n}… الباقين يتفرجون 👀"]
+};
+const pick=(arr,seed)=>{let h=0;for(const c of String(seed))h=(h*31+c.charCodeAt(0))|0;return arr[Math.abs(h)%arr.length]};
+
+/* ===== MY MISTAKES (saved on this device) ===== */
+const WK="zg:wrong";
+const wrongs=()=>{const v=ls.get(WK);return Array.isArray(v)?v.filter(id=>id in QI):[]};
+const addWrong=id=>{const w=wrongs();if(!w.includes(id)){w.push(id);ls.set(WK,w)}};
+const delWrong=id=>ls.set(WK,wrongs().filter(x=>x!==id));
+const mineBtn=()=>{const n=wrongs().length;return n?`<button class="btn alt" data-mine style="margin-top:12px">أخطائي (${AR(n)}): اختبر نفسك فيها</button>`:""};
+document.addEventListener("click",e=>{if(e.target.closest("[data-mine]")){e.preventDefault();location.hash="mine"}});
+function review(){
+  unsub();stopTick();hdr(null);
+  let list=shuf(wrongs()),i=0,right=0,done=[];
+  const show=()=>{
+    if(!list.length){app.innerHTML=`<div class="pane center"><div class="res"><div class="ic y">✓</div><h2>ما عندك أخطاء محفوظة</h2><p class="mut">أي سؤال تغلط فيه في المسابقة يتجمع هنا.</p></div><button class="btn" data-home>رجوع</button></div>`;return}
+    if(i>=list.length){const left=wrongs().length;
+      app.innerHTML=`<div class="pane center"><div class="res"><div class="ic ${left?"n":"y"}">${left?"↻":"✓"}</div><h2>${AR(right)} من ${AR(list.length)}</h2><p class="mut">${left?`باقي ${AR(left)} سؤال في أخطائك`:"صفّرت أخطاءك! 🎉"}</p></div>${left?`<button class="btn" id="again">أعد الباقي (${AR(left)})</button>`:""}<button class="btn alt" data-home style="margin-top:10px">رجوع</button></div>`;
+      const a=$("#again");if(a)a.onclick=()=>{list=shuf(wrongs());i=0;right=0;show()};return}
+    const q=Q[QI[list[i]]],p=shuf(q.o.map((_,j)=>j));
+    app.innerHTML=`<div class="pane"><div class="qbar"><span class="n">أخطائي · ${AR(i+1)} من ${AR(list.length)}</span></div><span class="sec">${SECN[q.s]}</span><div class="qt">${q.q}</div><div class="opts">${p.map((oi,k)=>`<button class="op c${k}" data-k="${k}"><span class="k">${L[k]}</span><span>${q.o[oi]}</span></button>`).join("")}</div><div id="fb"></div></div>`;
+    document.querySelectorAll("button.op").forEach(b=>b.onclick=()=>{
+      if(b.disabled)return;const k=+b.dataset.k,ok=p[k]===q.a;
+      document.querySelectorAll("button.op").forEach((x,j)=>{x.disabled=true;if(p[j]===q.a)x.classList.add("right");else if(j===k)x.classList.add("bad");else x.classList.add("dim")});
+      if(ok){right++;delWrong(q.i)}
+      $("#fb").innerHTML=`<div class="fun ${ok?"y":"n"}">${pick(ok?FUN.ok:FUN.no,q.i+i+Date.now())}</div><div class="ex"><b>الإجابة: ${q.o[q.a]}</b>${q.x}</div><button class="btn" id="nx" style="margin-top:12px">${i+1<list.length?"التالي":"النتيجة"}</button>`;
+      $("#nx").onclick=()=>{i++;show()};$("#fb").scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+  };
+  show();
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-home]")){e.preventDefault();location.hash=""}});
+
 /* ===== PLAYER ===== */
 function player(code,pid){
   unsub();stopTick();hdr(code);
-  let meta=null,players={},mine={},shownKey="",plOK=false;
+  let meta=null,players={},mine={},shownKey="",plOK=false,ansAll={},hist={},logged={};
+  const cntTxt=()=>{const n=Object.keys((ansAll||{})[meta.qi]||{}).length,t=Object.keys(players).length;return `جاوب ${AR(n)} من ${AR(t)}`};
+  const updCnt=()=>{const el=$("#pcnt");if(el&&meta)el.textContent=cntTxt()};
   const render=()=>{
     if(!meta||!plOK)return;const list=rankOf(players);const me=players[pid];
     if(!me){ls.set("zg:pid:"+code,null);landing();return}
@@ -282,8 +332,8 @@ function player(code,pid){
       app.innerHTML=`<div class="pane center"><div class="res"><div class="ic y">✓</div><h2>أهلاً ${esc(me.name)}</h2><p class="mut"><i class="wait"></i>دخلت الغرفة، انتظر المقدّم يبدأ</p></div><div class="chips">${list.map(p=>`<span>${esc(p.name)}</span>`).join("")}</div></div>`;return}
     if(meta.phase==="q"){
       const qi=meta.qi,q=Q[meta.qs[qi]],p=meta.perm[qi],a=mine[qi];
-      if(a!=null){app.innerHTML=`<div class="pane center"><div class="res"><div class="ic w">…</div><h2>تم تسجيل إجابتك</h2><p class="mut">انتظر لين ينتهي الوقت</p></div><div class="opts">${p.map((oi,k)=>`<div class="op c${k} ${k===a?"pick":"dim"}"><span class="k">${L[k]}</span><span>${q.o[oi]}</span></div>`).join("")}</div></div>`;return}
-      app.innerHTML=`<div class="pane"><div class="qbar"><span class="n">سؤال ${AR(qi+1)} من ${AR(meta.qs.length)}</span>${timerHTML()}</div><div class="qt">${q.q}</div><div class="opts">${p.map((oi,k)=>`<button class="op c${k}" data-k="${k}"><span class="k">${L[k]}</span><span>${q.o[oi]}</span></button>`).join("")}</div></div>`;
+      if(a!=null){app.innerHTML=`<div class="pane center"><div class="res"><div class="ic w">…</div><h2>تم تسجيل إجابتك</h2><p class="mut">انتظر لين ينتهي الوقت · <span id="pcnt">${cntTxt()}</span></p></div><div class="opts">${p.map((oi,k)=>`<div class="op c${k} ${k===a?"pick":"dim"}"><span class="k">${L[k]}</span><span>${q.o[oi]}</span></div>`).join("")}</div></div>`;return}
+      app.innerHTML=`<div class="pane"><div class="qbar"><span class="n">سؤال ${AR(qi+1)} من ${AR(meta.qs.length)}<br><span id="pcnt" class="cnt2">${cntTxt()}</span></span>${timerHTML()}</div><div class="qt">${q.q}</div><div class="opts">${p.map((oi,k)=>`<button class="op c${k}" data-k="${k}"><span class="k">${L[k]}</span><span>${q.o[oi]}</span></button>`).join("")}</div></div>`;
       runTimer(meta.qStart,meta.dur,()=>{document.querySelectorAll(".op").forEach(b=>{b.disabled=true;b.classList.add("dim")})});
       document.querySelectorAll("button.op").forEach(b=>b.onclick=async()=>{
         if(mine[qi]!=null)return;const k=+b.dataset.k;const t=Math.max(0,DB.now()-meta.qStart);
@@ -295,13 +345,30 @@ function player(code,pid){
     }
     if(meta.phase==="reveal"){
       const qi=meta.qi,q=Q[meta.qs[qi]],p=meta.perm[qi],a=mine[qi];const ok=a!=null&&p[a]===q.a;
-      app.innerHTML=`<div class="pane"><div class="res"><div class="ic ${a==null?"w":ok?"y":"n"}">${a==null?"⏱":ok?"✓":"✗"}</div><h2>${a==null?"خلص الوقت":ok?"صح عليك":"خطأ"}</h2>${ok?`<div class="pts">+${AR(me.last||0)}</div>`:""}<p class="mut" style="margin:4px 0 0">ترتيبك ${AR(rank)} من ${AR(list.length)} · ${AR(me.score||0)} نقطة</p></div>
-      <div class="ex"><b>الإجابة: ${q.o[q.a]}</b>${q.x}</div><p class="answered"><i class="wait"></i>انتظر السؤال التالي</p></div>`;return}
-    if(meta.phase==="end"){app.innerHTML=finalHTML(list,pid)+`<p class="note">إذا بدأ المقدّم جولة جديدة في نفس الغرفة، تنتقل لها تلقائياً.</p><div class="hostbar"><button class="btn alt" id="oth">ادخل غرفة ثانية</button></div>`;$("#oth").onclick=()=>{location.hash=""}}
+      hist[qi]=ok;
+      const lk=meta.round+":"+qi;if(!logged[lk]){logged[lk]=1;if(ok)delWrong(q.i);else addWrong(q.i)}
+      let st=0;for(let j=qi;j>=0&&hist[j];j--)st++;
+      // previous standings (before this question)
+      const prev=Object.entries(players).map(([id,pl])=>({id,s:(pl.score||0)-(pl.last||0),j:pl.joined||0})).sort((x,y)=>y.s-x.s||x.j-y.j);
+      const prank=prev.findIndex(x=>x.id===pid)+1,mv=prank-rank;
+      const passed=list.slice(rank).filter(x=>prev.findIndex(y=>y.id===x.id)+1<prank).map(x=>x.name);
+      const passedBy=list.slice(0,rank-1).filter(x=>prev.findIndex(y=>y.id===x.id)+1>prank).map(x=>x.name);
+      const seed=pid+meta.round+qi;
+      let fun=a==null?pick(FUN.to,seed):ok?(st>=3?pick(FUN.st,seed).replace("{n}",AR(st)):pick(FUN.ok,seed)):pick(FUN.no,seed);
+      let extra=passed.length?`سبقت ${esc(passed[0])}${passed.length>1?` و${AR(passed.length-1)} غيره`:""}! 😏`:passedBy.length?`${esc(passedBy[0])} سبقك! ردّها له 😤`:"";
+      const above=rank>1?list[rank-2]:null;
+      const gap=above?`باقي لك ${AR((above.score||0)-(me.score||0)+1)} نقطة وتتعدى ${esc(above.name)}`:list.length>1?"أنت المتصدّر 👑 حافظ عليها":"";
+      const arrow=mv>0?`<span class="mv up">⬆ ${AR(mv)}</span>`:mv<0?`<span class="mv dn">⬇ ${AR(-mv)}</span>`:"";
+      const top=list.slice(0,5);const meIn=rank<=5;
+      const lb=`<ol class="lb">${top.map((x,i)=>`<li class="${x.id===pid?"me":""}"><span class="r">${AR(i+1)}</span><span>${esc(x.name)}${x.last?` <span class="d">+${AR(x.last)}</span>`:""}</span><span class="s">${AR(x.score||0)}</span></li>`).join("")}${meIn?"":`<li class="gapli">⋮</li><li class="me"><span class="r">${AR(rank)}</span><span>${esc(me.name)}${me.last?` <span class="d">+${AR(me.last)}</span>`:""}</span><span class="s">${AR(me.score||0)}</span></li>`}</ol>`;
+      app.innerHTML=`<div class="pane"><div class="res"><div class="ic ${a==null?"w":ok?"y":"n"}">${a==null?"⏱":ok?"✓":"✗"}</div><div class="fun ${ok?"y":"n"}">${fun}</div>${ok?`<div class="pts">+${AR(me.last||0)}</div>`:""}<p class="rk">ترتيبك ${AR(rank)} من ${AR(list.length)} ${arrow}</p>${extra?`<p class="ovt">${extra}</p>`:""}${gap?`<p class="mut gap">${gap}</p>`:""}</div>
+      <div class="ex"><b>${ok?"":"الإجابة الصح: "}${q.o[q.a]}</b>${q.x}</div>${lb}<p class="answered"><i class="wait"></i>انتظر السؤال التالي</p></div>`;return}
+    if(meta.phase==="end"){app.innerHTML=finalHTML(list,pid)+`<p class="note">إذا بدأ المقدّم جولة جديدة في نفس الغرفة، تنتقل لها تلقائياً.</p><div class="hostbar" style="flex-direction:column;gap:0">${mineBtn()}<button class="btn alt" id="oth" style="margin-top:12px">ادخل غرفة ثانية</button></div>`;$("#oth").onclick=()=>{location.hash=""}}
   };
   let round=null;
-  subs.push(DB.on(R(code)+"/meta",v=>{if(!v){landing();return}if(round!==null&&v.round!==round)mine={};round=v.round;meta=v;const k=v.round+":"+v.phase+":"+v.qi;if(k!==shownKey||v.phase==="lobby"){shownKey=k;render()}}));
-  subs.push(DB.on(R(code)+"/players",v=>{const first=!plOK;players=v||{};plOK=true;if(meta&&(first||meta.phase!=="q"))render()}));
+  subs.push(DB.on(R(code)+"/meta",v=>{if(!v){landing();return}if(round!==null&&v.round!==round){mine={};hist={}}round=v.round;meta=v;const k=v.round+":"+v.phase+":"+v.qi;if(k!==shownKey||v.phase==="lobby"){shownKey=k;render()}}));
+  subs.push(DB.on(R(code)+"/players",v=>{const first=!plOK;players=v||{};plOK=true;if(meta&&(first||meta.phase!=="q"))render();else updCnt()}));
+  subs.push(DB.on(R(code)+"/ans",v=>{ansAll=v||{};updCnt()}));
   DB.get(R(code)+"/ans").then(v=>{Object.entries(v||{}).forEach(([qi,o])=>{if(o&&o[pid])mine[qi]=o[pid].o});render()}).catch(()=>{});
 }
 
@@ -310,6 +377,7 @@ function route(){
   const h=location.hash.slice(1);
   let m;
   if(h==="host")return hostSetup();
+  if(h==="mine")return review();
   if((m=h.match(/^host-(\d{4})$/))&&ls.get("zg:host")===m[1])return host(m[1]);
   if((m=h.match(/^(\d{4})$/))){const pid=ls.get("zg:pid:"+m[1]);if(pid)return player(m[1],pid)}
   landing();
