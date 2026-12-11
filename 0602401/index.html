@@ -383,9 +383,9 @@ document.getElementById("go").onclick=()=>start(shuffle(Q.filter(q=>q.c===k).map
 const COURSE="0602401";
 const FB_CONFIG={apiKey:"AIzaSyA15Ur_PJNnZw0YFeni7zbsejDw9l_AoQI",authDomain:"naif-game-a3mal.firebaseapp.com",databaseURL:"https://naif-game-a3mal-default-rtdb.europe-west1.firebasedatabase.app",projectId:"naif-game-a3mal",storageBucket:"naif-game-a3mal.firebasestorage.app",messagingSenderId:"681913600005",appId:"1:681913600005:web:f705463290a4d30accb46c"};
 const txt=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const Z={ok:false,user:null,nick:null,board:true,online:0,db:null,timer:null,statCache:null,
+const Z={ok:false,ready:false,user:null,nick:null,board:true,online:0,db:null,timer:null,statCache:null,
 init(){try{if(!window.firebase||!firebase.initializeApp)return;firebase.initializeApp(FB_CONFIG);this.db=firebase.database();this.ok=true;
-const auth=firebase.auth();auth.getRedirectResult().catch(()=>{});
+const auth=firebase.auth();auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});auth.getRedirectResult().catch(()=>{});setTimeout(()=>{if(!this.ready){this.ready=true;this.paint()}},6000);
 auth.onAuthStateChanged(u=>this.onUser(u));
 this.db.ref(`zubda/presence/${COURSE}`).on("value",s=>{this.online=s.numChildren();this.paint()},()=>{});
 }catch(e){this.ok=false}},
@@ -394,7 +394,7 @@ async signIn(){if(!this.ok){toast("الحسابات غير متاحة في هذ�
 const auth=firebase.auth(),pr=new firebase.auth.GoogleAuthProvider();
 try{await auth.signInWithPopup(pr)}catch(e){if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"))auth.signInWithRedirect(pr);else if(e&&e.code!=="auth/popup-closed-by-user")toast("تعذّر تسجيل الدخول")}},
 signOut(){if(this.ok){this.r(`presence/${COURSE}/${this.user.uid}`).remove().catch(()=>{});firebase.auth().signOut()}},
-async onUser(u){this.user=u;this.nick=null;
+async onUser(u){this.user=u;this.nick=null;this.ready=true;
 if(!u){this.paint();return}
 try{const p=(await this.r(`profiles/${u.uid}`).get()).val()||{};this.nick=p.n||null;this.board=p.b!==false;
 const remote=(await this.r(`users/${u.uid}/c/${COURSE}`).get()).val();
@@ -429,7 +429,7 @@ document.getElementById("lbl").innerHTML=rows.length?rows.map(([uid,x],i)=>`<div
 paint(){const b=document.getElementById("zbar");if(!b)return;
 if(!this.ok){b.innerHTML="";return}
 const on=this.online?`<span class="muted"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#639922;margin-inline-end:4px"></span>${AR(this.online)} يذاكرون الآن</span>`:"<span></span>";
-b.innerHTML=`<div class="row" style="margin-bottom:10px">${on}${this.user?`<button id="zme" style="min-height:36px;padding:4px 12px;font-size:13px"><i class="ti ti-user"></i> ${txt(this.nick||"اختر اسمك")}</button>`:`<button id="zin" style="min-height:36px;padding:4px 12px;font-size:13px"><i class="ti ti-brand-google"></i> سجّل دخولك</button>`}</div>`;
+b.innerHTML=`<div class="row" style="margin-bottom:10px">${on}${!this.ready?`<span class="muted" style="font-size:13px">جاري التحقق من حسابك…</span>`:this.user?`<button id="zme" style="min-height:36px;padding:4px 12px;font-size:13px"><i class="ti ti-user"></i> ${txt(this.nick||"اختر اسمك")}</button>`:`<button id="zin" style="min-height:36px;padding:4px 12px;font-size:13px"><i class="ti ti-brand-google"></i> سجّل دخولك</button>`}</div>`;
 const i=document.getElementById("zin");if(i)i.onclick=()=>this.signIn();
 const me=document.getElementById("zme");if(me)me.onclick=()=>nickScreen()}};
 
