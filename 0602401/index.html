@@ -393,7 +393,7 @@ r(p){return this.db.ref("zubda/"+p)},
 async signIn(){if(!this.ok){toast("الحسابات غير متاحة في هذه النسخة");return}
 const auth=firebase.auth(),pr=new firebase.auth.GoogleAuthProvider();
 try{await auth.signInWithPopup(pr)}catch(e){if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"))auth.signInWithRedirect(pr);else if(e&&e.code!=="auth/popup-closed-by-user")toast("تعذّر تسجيل الدخول")}},
-signOut(){if(this.ok){this.r(`presence/${COURSE}/${this.user.uid}`).remove().catch(()=>{});firebase.auth().signOut()}},
+signOut(){if(this.ok){if(this.conn){this.conn.remove().catch(()=>{});this.conn=null}firebase.auth().signOut()}},
 async onUser(u){this.user=u;this.nick=null;this.ready=true;
 if(!u){this.paint();return}
 try{const p=(await this.r(`profiles/${u.uid}`).get()).val()||{};this.nick=p.n||null;this.board=p.b!==false;
@@ -401,7 +401,7 @@ const remote=(await this.r(`users/${u.uid}/c/${COURSE}`).get()).val();
 if(remote){const rr=remote.r||{};for(const k in rr){const a=S.r[k],b=rr[k];if(!a||(b.t||0)>(a.t||0))S.r[k]=b}
 S.bm=[...new Set([...(S.bm||[]),...(remote.bm||[])])];Store.save(S)}
 this.push();
-const pres=this.r(`presence/${COURSE}/${u.uid}`);pres.onDisconnect().remove();pres.set({t:firebase.database.ServerValue.TIMESTAMP});
+if(!this.conn){this.conn=this.r(`presence/${COURSE}/${u.uid}`).push();}this.conn.onDisconnect().remove();this.conn.set({t:firebase.database.ServerValue.TIMESTAMP});
 }catch(e){}
 if(!this.nick&&view==="home")return nickScreen();
 if(view==="home")home();else this.paint()},
@@ -428,7 +428,7 @@ document.getElementById("lbl").innerHTML=rows.length?rows.map(([uid,x],i)=>`<div
 }catch(e){document.getElementById("lbl").innerHTML=`<p class="muted ctr">سجّل دخولك لترى الترتيب.</p>`}},
 paint(){const b=document.getElementById("zbar");if(!b)return;
 if(!this.ok){b.innerHTML="";return}
-const on=this.online?`<span class="muted"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#639922;margin-inline-end:4px"></span>${AR(this.online)} يذاكرون الآن</span>`:"<span></span>";
+const on=this.online?`<span class="muted"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#639922;margin-inline-end:4px"></span>${AR(this.online)} ${this.online===1?"يذاكر":"يذاكرون"} الآن</span>`:"<span></span>";
 b.innerHTML=`<div class="row" style="margin-bottom:10px">${on}${!this.ready?`<span class="muted" style="font-size:13px">جاري التحقق من حسابك…</span>`:this.user?`<button id="zme" style="min-height:36px;padding:4px 12px;font-size:13px"><i class="ti ti-user"></i> ${txt(this.nick||"اختر اسمك")}</button>`:`<button id="zin" style="min-height:36px;padding:4px 12px;font-size:13px"><i class="ti ti-brand-google"></i> سجّل دخولك</button>`}</div>`;
 const i=document.getElementById("zin");if(i)i.onclick=()=>this.signIn();
 const me=document.getElementById("zme");if(me)me.onclick=()=>nickScreen()}};
