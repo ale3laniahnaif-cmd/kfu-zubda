@@ -394,23 +394,26 @@ async signIn(){if(!this.ok){toast("الحسابات غير متاحة في هذ�
 const auth=firebase.auth(),pr=new firebase.auth.GoogleAuthProvider();
 try{await auth.signInWithPopup(pr)}catch(e){if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"))auth.signInWithRedirect(pr);else if(e&&e.code!=="auth/popup-closed-by-user")toast("تعذّر تسجيل الدخول")}},
 signOut(){if(this.ok){if(this.conn){this.conn.remove().catch(()=>{});this.conn=null}firebase.auth().signOut()}},
-async onUser(u){this.user=u;this.nick=null;this.ready=true;
-if(!u){this.paint();return}
+async onUser(u){if(this.conn){this.conn.remove().catch(()=>{});this.conn=null}
+if(!u){this.user=null;this.anon=null;this.nick=null;try{await firebase.auth().signInAnonymously();return}catch(e){this.ready=true;this.paint();return}}
+if(u.isAnonymous){this.user=null;this.anon=u;this.nick=null;this.ready=true;this.presence(u.uid);this.paint();return}
+this.anon=null;this.user=u;this.nick=null;this.ready=true;
 try{const p=(await this.r(`profiles/${u.uid}`).get()).val()||{};this.nick=p.n||null;this.board=p.b!==false;
 const remote=(await this.r(`users/${u.uid}/c/${COURSE}`).get()).val();
 if(remote){const rr=remote.r||{};for(const k in rr){const a=S.r[k],b=rr[k];if(!a||(b.t||0)>(a.t||0))S.r[k]=b}
 S.bm=[...new Set([...(S.bm||[]),...(remote.bm||[])])];Store.save(S)}
 this.push();
-if(!this.conn){this.conn=this.r(`presence/${COURSE}/${u.uid}`).push();}this.conn.onDisconnect().remove();this.conn.set({t:firebase.database.ServerValue.TIMESTAMP});
+this.presence(u.uid);
 }catch(e){}
 if(!this.nick&&view==="home")return nickScreen();
 if(view==="home")home();else this.paint()},
+presence(uid){try{this.conn=this.r(`presence/${COURSE}/${uid}`).push();this.conn.onDisconnect().remove();this.conn.set({t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})}catch(e){}},
 sync(){if(!this.user)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
 push(){if(!this.user)return;const u=this.user.uid;
 this.r(`users/${u}/c/${COURSE}`).set({r:S.r,bm:S.bm||[],t:Date.now()}).catch(()=>{});
 if(this.nick){const m=Q.filter(q=>mastered(q.id)).length,s=Object.keys(S.r).length;
 const ref=this.r(`board/${COURSE}/${u}`);this.board?ref.set({n:this.nick,m,s,t:Date.now()}).catch(()=>{}):ref.remove().catch(()=>{})}},
-onAnswer(id,res,first,chosen){if(!this.ok||!this.user||!first)return;const base=this.r(`stats/${COURSE}/${id}`);
+onAnswer(id,res,first,chosen){if(!this.ok||!(this.user||this.anon)||!first)return;const base=this.r(`stats/${COURSE}/${id}`);
 const inc=f=>base.child(f).transaction(v=>(v||0)+1).catch(()=>{});inc("a");if(res==="w"){inc("w");inc("o"+chosen)}this.statCache=null},
 async fillSocial(id,chosen,el){if(!this.ok||!el)return;try{const v=(await this.r(`stats/${COURSE}/${id}`).get()).val();if(!v||!v.a)return;
 const same=(v["o"+chosen]||0)-1,pct=Math.round((v.w||0)/v.a*100);
