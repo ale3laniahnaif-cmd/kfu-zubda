@@ -450,7 +450,7 @@ const key=n.toLowerCase().replace(/[.#$\[\]\/]/g,"_");const uid=z.user.uid;
 try{const ok=await z.r(`names/${key}`).transaction(v=>(v===null||v===uid)?uid:undefined);
 if(!ok.committed){err.textContent="هذا الاسم مأخوذ، جرّب اسمًا آخر";return}
 if(z.nick&&z.nick.toLowerCase()!==n.toLowerCase()){const old=z.nick.toLowerCase().replace(/[.#$\[\]\/]/g,"_");z.r(`names/${old}`).remove().catch(()=>{})}
-z.nick=n;z.board=document.getElementById("nb").checked;await z.r(`profiles/${uid}`).set({n,b:z.board});z.push();toast("تم الحفظ");home()}catch(e){err.textContent="تعذّر الحفظ، حاول مرة ثانية"}}}
+z.nick=n;z.board=document.getElementById("nb").checked;await z.r(`profiles/${uid}`).set({n,b:z.board});z.push();toast("تم الحفظ");home()}catch(e){err.textContent="تعذّر الحفظ، حاول مرة ثانية ("+((e&&(e.code||e.message))||"خطأ")+")"}}}
 
 Z.init();home();
 </script>
