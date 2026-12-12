@@ -397,7 +397,7 @@ this.db.ref(`zubda/presence/${COURSE}`).on("value",s=>{this.online=s.numChildren
 }catch(e){this.ok=false}},
 r(p){return this.db.ref("zubda/"+p)},
 async signIn(){if(!this.ok){toast("الحسابات غير متاحة في هذه النسخة");return}
-if(this.anon){try{await this.r(`board/${COURSE}/${this.anon.uid}`).remove()}catch(e){}}
+if(this.anon){this.r(`board/${COURSE}/${this.anon.uid}`).remove().catch(()=>{})}
 const auth=firebase.auth(),pr=new firebase.auth.GoogleAuthProvider();
 try{await auth.signInWithPopup(pr)}catch(e){if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"))auth.signInWithRedirect(pr);else if(e&&e.code!=="auth/popup-closed-by-user")toast("تعذّر تسجيل الدخول")}},
 signOut(){if(this.ok){if(this.conn){this.conn.remove().catch(()=>{});this.conn=null}firebase.auth().signOut()}},
