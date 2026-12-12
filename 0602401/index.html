@@ -70,6 +70,7 @@ button:active{transform:scale(.985)}
 .ruler{display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:10px;overflow:hidden;text-align:center;font-size:13px;font-weight:500}
 .ruler>div{padding:8px 4px}.ruler span{font-weight:400;font-size:12px}.r1{background:var(--accbg);color:var(--acc)}.r2{background:#D6E7F8;color:#0C447C}.r3{background:#B5D4F4;color:#0C447C}
 .pyr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0}.pyr>div{background:var(--accbg);color:var(--acc);text-align:center;border-radius:8px;padding:5px;font-size:13px;font-weight:500}
+.ladder{display:flex;flex-direction:column;gap:4px;margin:8px 0}.ld{display:flex;justify-content:space-between;align-items:center;background:var(--accbg);color:var(--acc);border-radius:8px;padding:6px 10px;font-size:13px}.ld b{font-weight:500}.ld span{font-size:12px;color:var(--tx2)}.ld:nth-child(2){margin-inline-start:12px}.ld:nth-child(3){margin-inline-start:24px}.ld:nth-child(4){margin-inline-start:36px}
 .nest>div,.nest div{border:1px solid #85B7EB;border-radius:10px;padding:6px 8px 8px;margin-top:6px;font-size:13px;font-weight:500;color:var(--acc);background:rgba(230,241,251,.35)}
 .nest .n6{background:var(--acc2);color:#fff;border-color:var(--acc2);text-align:center}
 .spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;font-weight:500}.spec>div{padding:8px 4px;border-radius:10px;background:#EFEFEC}.spec>div:first-child{background:var(--badbg);color:var(--bad)}.spec span{font-weight:400;font-size:11.5px;display:block}
@@ -137,8 +138,8 @@ html:`<div class="vs"><div class="vs-c a"><div class="vs-h">مدير المشر�
 names:["مدير الإنتاج/التسويق/المحاسبة = مدير وظيفي"],trap:"«تحليلي» = الوظيفي. «أكبر تعامل خارجي» = مدير المشروع."},
 
 funcs:{t:"وظائف المدير وإدارة المشروع",l:2,story:"قبل أي عمل تفكر للمستقبل (تخطيط)، ثم توزع الأدوار والصلاحيات (تنظيم)، ثم تتابع وتصحح (رقابة).",
-html:TL([["التخطيط (الأولى)","التنبؤ بالمستقبل، وتحديد الأهداف والطرق",1],["التنظيم (الثانية)","السلطة، وخطوط الاتصال، وتوزيع المسؤوليات، والخريطة التنظيمية",1],["الطاقم","اختيار الفريق وتطويره"],["الموازنة","التكاليف والموارد والعائدات"],["التوجيه","القيادة، والتحفيز، والاتصال"],["الرقابة","المعايير، والقياس، والتصحيح"]]),
-names:["التنبؤ = التخطيط","الخريطة التنظيمية = التنظيم"],trap:"«الوظيفة الثانية…» إجابتها «للمدير»."},
+html:TL([["التخطيط (الأولى)","التنبؤ بالمستقبل، وتحديد الأهداف والطرق",1],["التنظيم (الثانية)","الخريطة التنظيمية، وتوزيع المسؤوليات والصلاحيات، والعلاقة مع المنظمة الأم، و<b>اختيار فريق العمل</b>",1],["الطاقم","<b>تطوير</b> أعضاء الفريق، و<b>تحفيزهم</b> باستمرار، وبناء روح التعاون والتنافس"],["الموازنة","التكاليف والموارد والعائدات"],["التوجيه","القيادة، والتحفيز، والاتصال"],["الرقابة","المعايير، والقياس، والتصحيح"]]),
+names:["التنبؤ = التخطيط","الخريطة التنظيمية = التنظيم","اختيار الفريق = التنظيم","تطوير وتحفيز الفريق = الطاقم"],trap:"مثل فريق الكرة: اختيار اللاعبين وتوزيع المراكز = تنظيم، وتدريبهم وتحفيزهم = طاقم. و«الوظيفة الثانية…» إجابتها «للمدير»."},
 
 org:{t:"أشكال تنظيم المشروع",l:3,story:"لو كلّفت أخاك بالعزيمة كاملة، وكل من يساعد يأخذ أوامره منه وحده، فهذا مشروع مستقل.",
 html:`<div class="g1">${BOX('الوظيفي','يُحال للقسم <b>الأكثر تخصصًا</b><br><span class="p">+ مرونة وتبادل خبرات</span><br><span class="m">− العميل ليس المحور، ولا يصلح للكبير</span>')}${BOX('المستقل = الصرف','وحدة منفصلة ماليًا وإداريًا<br><span class="p">+ سلطة كاملة، ووحدة الأمر</span><br><span class="m">− تجميد الخبرات، وازدواجية</span>','ok')}${BOX('المصفوفي','خليط الاثنين، ومجالات عالية التقنية<br><span class="p">+ خبرات الأقسام</span><br><span class="m">− صراع القوى، ووحدة القيادة</span>')}</div>
@@ -150,7 +151,7 @@ plan_types:{t:"أنواع التخطيط",l:4,story:"خطة رمضان للمت�
 html:`<div class="sub">حسب الزمن</div><div class="ruler"><div class="r1">قصير<br><span>أقل من سنة</span></div><div class="r2">متوسط<br><span>١ – ٣ سنوات</span></div><div class="r3">طويل<br><span>أكثر من ٣</span></div></div>
 <div class="sub">حسب الشمولية والتفصيل</div><div class="pyr"><div style="width:45%">استراتيجي</div><div style="width:70%">تكتيكي</div><div style="width:95%">تشغيلي</div></div>
 <div class="g2">${BOX('متكرر الاستعمال','السياسات، والإجراءات، والقواعد')}${BOX('غير متكرر','البرامج، والمشاريع')}</div>
-<div class="note">سلسلة الوسائل والغايات = <b>هرمية الأهداف</b> (من فوائد التخطيط).</div>`,
+<div class="sub">هرمية الأهداف = سلسلة الوسائل والغايات</div><div class="ladder"><div class="ld"><b>تتخرج</b><span>الغاية الكبرى</span></div><div class="ld"><b>تنجح في المادة</b><span>وسيلة للتخرج</span></div><div class="ld"><b>تحل أسئلة المراجعة</b><span>وسيلة للنجاح</span></div><div class="ld"><b>تفهم كل بطاقة</b><span>وسيلة لحل الأسئلة</span></div></div><div class="note">كل هدف <b>غاية</b> لما تحته و<b>وسيلة</b> لما فوقه، مرتبة كهرم، ولهذا اسمها <b>هرمية الأهداف</b>. وهي من فوائد التخطيط لأنها تحسّن التنسيق.</div>`,
 names:["شهر/٣ أسابيع/٣ شهور = قصير","الاستراتيجية = طويلة الأجل","هرمية الأهداف = سلسلة الوسائل والغايات"],trap:"«الاستراتيجي/التكتيكي/التشغيلي» تصنيف حسب الشمولية وليس حسب الزمن."},
 
 plan_stages:{t:"مراحل إعداد الخطة (٥)",l:4,story:"قبل العزيمة تجلس مع أهلك جلسة أولى: كم ضيف تقريبًا؟ الميزانية تقريبًا؟ ثم مسودة، ثم تجميع، ثم توقيع، ثم مراجعة.",
