@@ -388,6 +388,7 @@ document.getElementById("go").onclick=()=>start(shuffle(Q.filter(q=>q.c===k).map
 const COURSE="0602401";
 const FB_CONFIG={apiKey:"AIzaSyA15Ur_PJNnZw0YFeni7zbsejDw9l_AoQI",authDomain:"naif-game-a3mal.firebaseapp.com",databaseURL:"https://naif-game-a3mal-default-rtdb.europe-west1.firebasedatabase.app",projectId:"naif-game-a3mal",storageBucket:"naif-game-a3mal.firebasestorage.app",messagingSenderId:"681913600005",appId:"1:681913600005:web:f705463290a4d30accb46c"};
 const txt=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const guestName=uid=>{let h=0;for(const ch of uid)h=(h*31+ch.charCodeAt(0))%900;return "زائر "+AR(100+h)};
 const Z={ok:false,ready:false,user:null,nick:null,board:true,online:0,db:null,timer:null,statCache:null,
 init(){try{if(!window.firebase||!firebase.initializeApp)return;firebase.initializeApp(FB_CONFIG);this.db=firebase.database();this.ok=true;
 const auth=firebase.auth();auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});auth.getRedirectResult().catch(()=>{});setTimeout(()=>{if(!this.ready){this.ready=true;this.paint()}},6000);
@@ -396,12 +397,13 @@ this.db.ref(`zubda/presence/${COURSE}`).on("value",s=>{this.online=s.numChildren
 }catch(e){this.ok=false}},
 r(p){return this.db.ref("zubda/"+p)},
 async signIn(){if(!this.ok){toast("الحسابات غير متاحة في هذه النسخة");return}
+if(this.anon){try{await this.r(`board/${COURSE}/${this.anon.uid}`).remove()}catch(e){}}
 const auth=firebase.auth(),pr=new firebase.auth.GoogleAuthProvider();
 try{await auth.signInWithPopup(pr)}catch(e){if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"))auth.signInWithRedirect(pr);else if(e&&e.code!=="auth/popup-closed-by-user")toast("تعذّر تسجيل الدخول")}},
 signOut(){if(this.ok){if(this.conn){this.conn.remove().catch(()=>{});this.conn=null}firebase.auth().signOut()}},
 async onUser(u){if(this.conn){this.conn.remove().catch(()=>{});this.conn=null}
 if(!u){this.user=null;this.anon=null;this.nick=null;try{await firebase.auth().signInAnonymously();return}catch(e){this.ready=true;this.paint();return}}
-if(u.isAnonymous){this.user=null;this.anon=u;this.nick=null;this.ready=true;this.presence(u.uid);this.paint();return}
+if(u.isAnonymous){this.user=null;this.anon=u;this.nick=null;this.ready=true;this.presence(u.uid);this.push();this.paint();return}
 this.anon=null;this.user=u;this.nick=null;this.ready=true;
 try{const p=(await this.r(`profiles/${u.uid}`).get()).val()||{};this.nick=p.n||null;this.board=p.b!==false;
 const remote=(await this.r(`users/${u.uid}/c/${COURSE}`).get()).val();
@@ -413,8 +415,10 @@ this.presence(u.uid);
 if(!this.nick&&view==="home")return nickScreen();
 if(view==="home")home();else this.paint()},
 presence(uid){try{this.conn=this.r(`presence/${COURSE}/${uid}`).push();this.conn.onDisconnect().remove();this.conn.set({t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})}catch(e){}},
-sync(){if(!this.user)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
-push(){if(!this.user)return;const u=this.user.uid;
+sync(){if(!this.user&&!this.anon)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
+push(){if(!this.user&&this.anon){const s=Object.keys(S.r).length;if(!s)return;const m=Q.filter(q=>mastered(q.id)).length;
+this.r(`board/${COURSE}/${this.anon.uid}`).set({n:guestName(this.anon.uid),m,s,g:1,t:Date.now()}).catch(()=>{});return}
+if(!this.user)return;const u=this.user.uid;
 this.r(`users/${u}/c/${COURSE}`).set({r:S.r,bm:S.bm||[],t:Date.now()}).catch(()=>{});
 if(this.nick){const m=Q.filter(q=>mastered(q.id)).length,s=Object.keys(S.r).length;
 const ref=this.r(`board/${COURSE}/${u}`);this.board?ref.set({n:this.nick,m,s,t:Date.now()}).catch(()=>{}):ref.remove().catch(()=>{})}},
@@ -432,7 +436,7 @@ document.getElementById("hm").onclick=home;
 if(!this.ok){document.getElementById("lbl").innerHTML=`<p class="muted ctr">الترتيب متاح في النسخة المنشورة على Netlify.</p>`;return}
 try{const v=(await this.r(`board/${COURSE}`).orderByChild("m").limitToLast(30).get()).val()||{};
 const rows=Object.entries(v).sort((a,b)=>b[1].m-a[1].m||b[1].s-a[1].s);
-document.getElementById("lbl").innerHTML=rows.length?rows.map(([uid,x],i)=>`<div class="res"${this.user&&uid===this.user.uid?' style="background:var(--accbg);border-radius:8px;padding-inline:8px"':""}><span class="d" style="background:#EFEFEC">${AR(i+1)}</span><span style="flex:1">${txt(x.n)}</span><span class="muted">${AR(x.m)} متقن، ${AR(x.s)} محلول</span></div>`).join(""):`<p class="muted ctr">لا أحد في الترتيب بعد.</p>`;
+document.getElementById("lbl").innerHTML=rows.length?rows.map(([uid,x],i)=>`<div class="res"${(this.user||this.anon)&&uid===(this.user||this.anon).uid?' style="background:var(--accbg);border-radius:8px;padding-inline:8px"':""}><span class="d" style="background:#EFEFEC">${AR(i+1)}</span><span style="flex:1${x.g?";color:var(--tx2)":""}">${txt(x.n)}</span><span class="muted">${AR(x.m)} متقن، ${AR(x.s)} محلول</span></div>`).join("")+(this.anon?`<p class="muted" style="margin:10px 0 0;font-size:12.5px">تظهر باسم «${guestName(this.anon.uid)}». سجّل دخولك لتختار اسمك ويُحفظ تقدّمك بين أجهزتك.</p>`:rows.some(r=>r[1].g)?`<p class="muted" style="margin:10px 0 0;font-size:12.5px">«زائر» = زميل يذاكر بدون تسجيل دخول.</p>`:""):`<p class="muted ctr">لا أحد في الترتيب بعد.</p>`;
 }catch(e){document.getElementById("lbl").innerHTML=`<p class="muted ctr">سجّل دخولك لترى الترتيب.</p>`}},
 paint(){const b=document.getElementById("zbar");if(!b)return;
 if(!this.ok){b.innerHTML="";return}
