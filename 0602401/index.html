@@ -303,8 +303,8 @@ const r=document.getElementById("reset");if(r)r.onclick=()=>{if(r.dataset.c){S={
 Z.paint();window.scrollTo(0,0)}
 
 function startLec(l){const all=Q.filter(q=>q.l==l),t=`م${AR(l)} – ${LEC[l]}`;
-const fresh=shuffle(all.filter(q=>!st(q.id)).map(q=>q.id)),bad=shuffle(all.filter(q=>weak(q.id)).map(q=>q.id)),ids=fresh.concat(bad);
-if(ids.length)return start(ids,t);
+const fresh=shuffle(all.filter(q=>!st(q.id)).map(q=>q.id)),bad=shuffle(all.filter(q=>weak(q.id)).map(q=>q.id)),ids=fresh.concat(bad);LECINFO={n:all.length,m:all.length-ids.length,f:fresh.length,w:bad.length};
+if(ids.length){start(ids,t);return}
 view="lecdone";app.innerHTML=`<div class="top"><button class="ic" id="back" aria-label="رجوع"><i class="ti ti-arrow-right"></i></button><span class="muted">${t}</span><span></span></div><div class="card ctr" style="padding:22px"><div style="font-size:34px">✅</div><div style="font-weight:500;margin:6px 0">أنهيت المحاضرة</div><div class="muted" style="margin-bottom:14px">جاوبت كل أسئلتها (${AR(all.length)}) صح.</div><button class="mode" id="redo" style="width:100%;justify-content:center"><i class="ti ti-refresh"></i>أعدها كاملة</button></div>`;
 document.getElementById("back").onclick=home;document.getElementById("redo").onclick=()=>start(shuffle(all.map(q=>q.id)),t);window.scrollTo(0,0)}
 function startMode(m){
@@ -325,13 +325,15 @@ if(m==="counts"){ids=shuffle(Q.filter(q=>q.c==="counts").map(q=>q.id));t="الأ
 if(!ids.length){toast(m==="wrong"?"ما عندك أخطاء الآن":m==="bm"?"ما حفظت أسئلة بعد":m==="rest"?"أنهيت كل الأسئلة السابقة":m==="tab"?"أنهيت كل أسئلة التبويب":"خلصت كل الأسئلة");return}
 start(ids,t)}
 
-function start(ids,title){ses={title,queue:ids.slice(),total:ids.length,done:[],log:[],cur:null,state:"ask",chosen:-1,peek:false,showCard:false,injected:{}};next()}
+let LECINFO=null;
+function start(ids,title){const li=LECINFO;LECINFO=null;ses={li,title,queue:ids.slice(),total:ids.length,done:[],log:[],cur:null,state:"ask",chosen:-1,peek:false,showCard:false,injected:{}};next()}
 function next(){ses.cur=ses.queue.shift();if(ses.cur===undefined)return results();ses.state="ask";ses.chosen=-1;ses.peek=false;ses.showCard=false;renderQ();window.scrollTo(0,0)}
 function cardHTML(c){const k=CARDS[c];return `<div class="cardbox"><div class="row"><div class="ch"><i class="ti ti-bulb" style="color:var(--acc2)"></i>${k.t}</div><span class="pill">${k.l?"م"+AR(k.l):"كل المادة"}</span></div><div class="story">${k.story}</div>${k.html}${k.names&&k.names.length?`<div class="names">${k.names.map(n=>`<span><i class="ti ti-tag"></i> ${n}</span>`).join("")}</div>`:""}<div class="trapk"><i class="ti ti-alert-triangle"></i> مفتاح الفخ: ${k.trap}</div></div>`}
 function renderQ(){const q=QM[ses.cur],L="أبجد",bm=S.bm.includes(q.id);
 const prog=(ses.done.length)/(ses.done.length+ses.queue.length+1);
 let h=`<div class="top"><button class="ic" id="back" aria-label="رجوع"><i class="ti ti-arrow-right"></i></button><span class="muted">${ses.title} – ${AR(ses.done.length+1)} / ${AR(ses.done.length+ses.queue.length+1)}</span><button class="ic" id="bm" aria-label="حفظ"><i class="ti ti-bookmark${bm?'-filled':''}" style="${bm?'color:var(--acc)':''}"></i></button></div>
 <div class="bar"><div style="width:${prog*100}%"></div></div>`;
+if(ses.li&&ses.li.m&&!ses.done.length&&ses.state==="ask"){const i=ses.li,parts=[i.f?`${AR(i.f)} جديدة`:"",i.w?`${AR(i.w)} أخطاء أو حدس`:""].filter(Boolean).join(" و");h+=`<div class="fb" style="margin-top:0;background:var(--accbg);color:var(--acc)"><i class="ti ti-circle-check"></i> حليت ${AR(i.m)} من ${AR(i.n)} صح من قبل. باقي لك ${AR(i.f+i.w)}: ${parts}.</div>`}
 if(ses.injected[q.id])h+=`<div class="fb wa" style="margin-top:0"><i class="ti ti-refresh"></i> سؤال مختلف عن نفس المفهوم، لنتأكد أنك فهمت وما حفظت فقط</div>`;
 h+=`<div class="card"><div class="row" style="flex-wrap:wrap;gap:6px"><span class="pill">${srcLabel(q)}</span>${q.l?`<span class="pill">م${AR(q.l)}</span>`:""}${q.s===2?`<span class="pill" style="background:var(--accbg);color:var(--acc)">ليس من بنك الأسئلة</span>`:""}${q.u?`<span class="pill u" title="إجابة غير مؤكدة">إجابة غير مؤكدة من الملخص</span>`:""}</div>
 <div class="q">${q.t}</div>${q.img&&(QIMG[q.img]||QPNG[q.img])?`<div style="background:#FBFBF9;border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin:0 0 6px">${QIMG[q.img]||`<img src="${QPNG[q.img]}" alt="شكل السؤال" style="display:block;max-width:100%;max-height:260px;margin:0 auto;border-radius:6px">`}</div>`:""}`;
