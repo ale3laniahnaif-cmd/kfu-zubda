@@ -298,10 +298,15 @@ ${Object.keys(LEC).map(l=>{const p=lecPct(l),n=Q.filter(q=>q.l==l).length;return
 <p class="muted ctr">${seen?`حللت ${AR(seen)} سؤالًا مختلفًا. تقدّمك محفوظ على هذا الجهاز.`:"تقدّمك يُحفظ تلقائيًا على هذا الجهاز."}</p>
 ${seen?`<button id="reset" style="width:100%;text-align:center;font-size:13px;color:var(--tx3);border:none;background:none">تصفير التقدّم</button>`:""}`;
 app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>startMode(b.dataset.m));bindIab();
-app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>start(shuffle(Q.filter(q=>q.l==b.dataset.l).map(q=>q.id)),`م${AR(b.dataset.l)} – ${LEC[b.dataset.l]}`));
+app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>startLec(b.dataset.l));
 const r=document.getElementById("reset");if(r)r.onclick=()=>{if(r.dataset.c){S={r:{},bm:[]};save();home()}else{r.dataset.c=1;r.textContent="اضغط مرة ثانية للتأكيد";r.style.color="#A32D2D"}};
 Z.paint();window.scrollTo(0,0)}
 
+function startLec(l){const all=Q.filter(q=>q.l==l),t=`م${AR(l)} – ${LEC[l]}`;
+const fresh=shuffle(all.filter(q=>!st(q.id)).map(q=>q.id)),bad=shuffle(all.filter(q=>weak(q.id)).map(q=>q.id)),ids=fresh.concat(bad);
+if(ids.length)return start(ids,t);
+view="lecdone";app.innerHTML=`<div class="top"><button class="ic" id="back" aria-label="رجوع"><i class="ti ti-arrow-right"></i></button><span class="muted">${t}</span><span></span></div><div class="card ctr" style="padding:22px"><div style="font-size:34px">✅</div><div style="font-weight:500;margin:6px 0">أنهيت المحاضرة</div><div class="muted" style="margin-bottom:14px">جاوبت كل أسئلتها (${AR(all.length)}) صح.</div><button class="mode" id="redo" style="width:100%;justify-content:center"><i class="ti ti-refresh"></i>أعدها كاملة</button></div>`;
+document.getElementById("back").onclick=home;document.getElementById("redo").onclick=()=>start(shuffle(all.map(q=>q.id)),t);window.scrollTo(0,0)}
 function startMode(m){
 if(m==="cards")return cardsList();
 if(m==="batch")return Z.batchTraps();
