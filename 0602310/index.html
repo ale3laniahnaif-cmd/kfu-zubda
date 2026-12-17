@@ -277,7 +277,9 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 
 const QIMG={};
 const QPNG=JSON.parse(document.getElementById("qimgs").textContent);
-const SHOWLIVE=true; // اجعلها true لإظهار قسم المباشرة
+const SHOWLIVE=true;
+const STG=[["levels","غمممرع (٣، ٥، ٨، ١٠ سنوات)",9],["impl","اتترم",5],["bench","منفمقخت",4],["sci","تتتتتات · كايزن فتتتا",4],["change","تتتاتتم",4],["strat","ررتأاتر",4],["customer","الشكاوى غتاام",4],["pdca","خافن · جوران تَرَت",4],["training","اتتتتت",2],["evol","فضتش",1],["awards","مالكوم امتمتزات",1],["motive","ماسلو فأاتت",1],["coq","وتدخ",0]];
+ // اجعلها true لإظهار قسم المباشرة
 const LEC={"1": "ماهية إدارة الجودة الشاملة", "2": "الجودة الشاملة والتغيير", "3": "التركيز على العميل", "4": "القيادة", "5": "الإدارة الاستراتيجية للجودة", "6": "الموارد البشرية", "7": "العلاقات مع الموردين", "8": "تكاليف الجودة", "9": "التحسين المستمر", "10": "تطبيق الجودة الشاملة", "11": "الإنتاجية والمواصفات", "12": "الضبط الإحصائي للجودة", "13": "خرائط الرقابة", "14": "جوائز الجودة"};
 const Q=JSON.parse(document.getElementById("qdata").textContent);const QM={};Q.forEach(q=>QM[q.id]=q);const isBank=q=>q.s!==2&&q.s!==3;const BANK=Q.filter(isBank).length;const TRAIN=Q.filter(q=>q.s===2).length;const isTab=q=>q.s===3;const TAB=Q.filter(isTab).length;
 const KEY="qm0602310_v1";
@@ -310,6 +312,8 @@ const trk=p=>`<div class="trk" style="width:56px"><div style="width:${p*100}%;ba
 app.innerHTML=`${iabHTML()}<div class="top"><h1>إدارة الجودة</h1><span class="muted">٠٦٠٢٣١٠</span></div><div id="zbar"></div>
 <div class="hint">طريقة المذاكرة: <b>①</b> افهم بطاقات المحاضرة ثم اختبر نفسك فيها ← <b>②</b> راجع بالبطاقات البرتقالية قبل الاختبار ← <b>③</b> اختبر نفسك في المادة كلها</div>
 ${SHOWLIVE?`<div class="newsec"><div class="nh"><span class="newb">جديد</span>من المحاضرة المباشرة الأخيرة</div><div class="muted" style="font-size:12.5px">ما قاله الدكتور صوتيًا عن الاختبار وعن الفصل التاسع.</div><button class="lec lecc" data-live="l1"><span class="pill u">المباشرة</span><span style="flex:1">توجيهات الدكتور للاختبار<span class="sub">المراحل بالترتيب، المسائل، والتحسين المستمر</span></span><i class="ti ti-chevron-left" style="color:var(--tx3)"></i></button></div>`:""}<div class="thx" style="border-top:none"><span>الأسئلة من ملفات <b style="font-weight:500">خالد الخالدي</b> 🌷 جزاه الله خير</span></div><div class="thx" style="border-top:none;padding-top:2px;justify-content:flex-end"><span>مع التحية، <b style="font-weight:500">نايف</b></span><img src="img/abu_shajara.webp" alt="نايف"></div>
+<div class="rvhead" style="margin-top:14px"><i class="ti ti-list-numbers"></i> كل المراحل بالترتيب</div><div class="muted" style="font-size:12.5px;margin:-4px 2px 8px">مرتبة حسب تكرارها في الاختبارات السابقة. الحروف للحفظ.</div>
+${STG.map(([k,lt,n])=>`<button class="lec" data-c="${k}" style="background:var(--card);border:1px solid ${n>=4?"#F09595":"var(--line)"};border-radius:12px;margin-bottom:6px;padding:10px 12px"><span class="pill">م${AR(CARDS[k].l)}</span><span style="flex:1">${CARDS[k].t}<span class="sub" style="display:block;color:#A32D2D;font-weight:500;letter-spacing:1px">${lt}</span></span>${n?`<span class="pill" style="background:${n>=4?"#FCEBEB":"#F1EFE8"};color:${n>=4?"#A32D2D":"#5F5E5A"}">${AR(n)}×</span>`:""}</button>`).join("")}
 <div class="step"><span class="n">١</span>ذاكر بالمحاضرات</div>
 ${(()=>{const ls=Object.keys(LEC),row=l=>{const p=lecPct(l),n=Q.filter(q=>q.l==l).length,cs=lecCards(l),c=cs.length,lc=LC[l],li=lc?cs.indexOf(lc):-1;return `<button class="lec lecc" data-lc="${l}"><span class="pill">م${AR(l)}</span><span style="flex:1">${LEC[l]}<span class="sub">${AN(c)} – ${AR(n)} سؤال${li>=0?` – وصلت بطاقة ${AR(li+1)} من ${AR(c)}`:""}</span></span>${trk(p)}</button>`};
 let s=ls.findIndex(l=>lecPct(l)<1);if(s<0)s=0;s=Math.min(s,ls.length-3);const top=ls.slice(s,s+3),started=ls.some(l=>lecPct(l)>0);
