@@ -277,7 +277,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 
 const QIMG={};
 const QPNG=JSON.parse(document.getElementById("qimgs").textContent);
-const SHOWLIVE=false; // اجعلها true لإظهار قسم المباشرة
+const SHOWLIVE=true; // اجعلها true لإظهار قسم المباشرة
 const LEC={"1": "ماهية إدارة الجودة الشاملة", "2": "الجودة الشاملة والتغيير", "3": "التركيز على العميل", "4": "القيادة", "5": "الإدارة الاستراتيجية للجودة", "6": "الموارد البشرية", "7": "العلاقات مع الموردين", "8": "تكاليف الجودة", "9": "التحسين المستمر", "10": "تطبيق الجودة الشاملة", "11": "الإنتاجية والمواصفات", "12": "الضبط الإحصائي للجودة", "13": "خرائط الرقابة", "14": "جوائز الجودة"};
 const Q=JSON.parse(document.getElementById("qdata").textContent);const QM={};Q.forEach(q=>QM[q.id]=q);const isBank=q=>q.s!==2&&q.s!==3;const BANK=Q.filter(isBank).length;const TRAIN=Q.filter(q=>q.s===2).length;const isTab=q=>q.s===3;const TAB=Q.filter(isTab).length;
 const KEY="qm0602310_v1";
